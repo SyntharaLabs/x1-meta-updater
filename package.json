@@ -1,0 +1,21 @@
+{
+  "name": "x1-meta-updater",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "vite build && node scripts/emit-preview-manifest.mjs",
+    "dev": "vite --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@metaplex-foundation/mpl-token-metadata": "^3.4.0",
+    "@metaplex-foundation/umi": "^1.5.1",
+    "@noble/curves": "1.9.7",
+    "@solana-program/token-2022": "0.14.0",
+    "@solana/kit": "7.0.0",
+    "busboy": "^1.6.0"
+  },
+  "devDependencies": {
+    "vite": "latest"
+  }
+}

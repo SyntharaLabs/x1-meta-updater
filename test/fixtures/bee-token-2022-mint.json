@@ -1,0 +1,32 @@
+{
+  "address": "7qV75Nyk7JBvYpHLTeVHP4vxcoSGAbZfekYpPg2oY2Ua",
+  "programAddress": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "data": {
+    "isInitialized": true,
+    "decimals": 9,
+    "extensions": {
+      "__option": "Some",
+      "value": [
+        {
+          "__kind": "MetadataPointer",
+          "metadataAddress": {
+            "__option": "Some",
+            "value": "7qV75Nyk7JBvYpHLTeVHP4vxcoSGAbZfekYpPg2oY2Ua"
+          }
+        },
+        {
+          "__kind": "TokenMetadata",
+          "updateAuthority": {
+            "__option": "Some",
+            "value": "HazoHZ56ZfnRdCtUHqGaf5TovEL4kewJf5TYWYgrzUQ"
+          },
+          "mint": "7qV75Nyk7JBvYpHLTeVHP4vxcoSGAbZfekYpPg2oY2Ua",
+          "name": "X1BEE",
+          "symbol": "BEE",
+          "uri": "https://mint.degen.fyi/ipfs/bafkreiezzcjpp7pcvrczvftlb2ouj4ugdtwn3xl5mmidaplw7n7rb75tne",
+          "additionalMetadata": {}
+        }
+      ]
+    }
+  }
+}

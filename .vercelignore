@@ -1,0 +1,11 @@
+/.vercel
+/dist
+/node_modules
+/test
+/api/profile-update.js
+/api/profile-eligibility.js
+/api/profile-reference.js
+/.env
+/.env.*
+/.DS_Store
+/*.md
