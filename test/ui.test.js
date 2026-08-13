@@ -10,6 +10,8 @@ test('beginner UI presents a guided, accurate X1 metadata update workflow',async
   assert.match(html,/Update your X1 token image\./);
   assert.match(html,/Upload a new image to IPFS and write its metadata URI to X1 Mainnet\./);
   assert.match(html,/class="progress-rail"/);
+  assert.doesNotMatch(html,/Workspace preview/i);
+  assert.match(html,/<span class="preview-chip"><i><\/i> X1 Mainnet<\/span>/);
   for(const label of ['Find token','Verify authority','Choose image'])assert.match(html,new RegExp(label));
   assert.match(html,/Review &amp; update/);
   for(const label of ['Finalized authority check','Public IPFS storage','One metadata instruction','Finalized on-chain readback'])assert.match(html,new RegExp(label));
@@ -25,7 +27,8 @@ test('beginner UI combines X1 Ninja discovery with direct on-chain metadata upda
     text('index.html'),text('src/app.js'),text('src/style.css'),text('src/token-search.js'),
   ]);
   assert.match(html,/X1 Meta Updater/);
-  assert.match(html,/Workspace preview/);
+  assert.match(html,/<span class="preview-chip"><i><\/i> X1 Mainnet<\/span>/);
+  assert.doesNotMatch(html,/Workspace preview/);
   assert.doesNotMatch(html,/Local candidate/i);
   assert.match(html,/name="color-scheme" content="dark"/);assert.match(html,/Update your X1 token image/);
   assert.match(html,/From the X1 Ninja index/);assert.match(html,/id="token-suggestions"/);
