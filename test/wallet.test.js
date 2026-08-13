@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {getX1WalletProvider,connectX1Wallet} from '../src/wallet.js';
+import {getX1WalletProvider,connectX1Wallet,classifyAccountChange} from '../src/wallet.js';
 
 const WALLET='HazoHZ56ZfnRdCtUHqGaf5TovEL4kewJf5TYWYgrzUQ';
 
@@ -25,4 +25,12 @@ test('rejects missing providers, malformed accounts, and known wrong networks',a
   await assert.rejects(()=>connectX1Wallet(null),/not found/);
   await assert.rejects(()=>connectX1Wallet({connect:async()=>({publicKey:null,chain:'x1:mainnet'})}),/account/);
   await assert.rejects(()=>connectX1Wallet({connect:async()=>({publicKey:WALLET,chain:'x1:testnet'})}),/Mainnet/);
+});
+
+test('account change preserves an unchanged authority account and clears only real changes',()=>{
+  assert.deepEqual(classifyAccountChange(WALLET,WALLET),{kind:'unchanged',address:WALLET});
+  assert.deepEqual(classifyAccountChange({toBase58:()=>WALLET},WALLET),{kind:'unchanged',address:WALLET});
+  assert.deepEqual(classifyAccountChange(null,WALLET),{kind:'disconnected',address:null});
+  const replacement='BgTRijKVHNq1dCmn95QNp4HpoBJvQxSSW1foJtNrY6T6';
+  assert.deepEqual(classifyAccountChange(replacement,WALLET),{kind:'changed',address:replacement});
 });

@@ -12,6 +12,12 @@ function canonicalAccount(value){
   try{return String(checkedAddress(candidate))}catch{throw new Error('wallet returned an invalid account')}
 }
 
+export function classifyAccountChange(value,currentAddress){
+  if(value==null)return {kind:'disconnected',address:null};
+  const address=canonicalAccount(value?.publicKey||value);
+  return {kind:address===currentAddress?'unchanged':'changed',address};
+}
+
 export async function connectX1Wallet(provider){
   if(!provider||typeof provider.connect!=='function')throw new Error('X1 Wallet provider not found');
   const result=await provider.connect({chain:X1_MAINNET_CHAIN});

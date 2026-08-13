@@ -2,7 +2,7 @@ import {createSolanaRpc} from '@solana/kit';
 import {X1_CONFIG,buildMetadataUpdateTransaction} from './updater.js';
 import {fetchOnchainMetadataProfile,upsertCatalogEntry} from './catalog.js';
 import {queryTokenIndex,mergeTokenChoices,rankTokenChoices} from './token-search.js';
-import {getX1WalletProvider,connectX1Wallet,signAndSendX1Transaction} from './wallet.js';
+import {getX1WalletProvider,connectX1Wallet,signAndSendX1Transaction,classifyAccountChange} from './wallet.js';
 import {checkedImageFile,verifyAuthorityAndUpload} from './image-upload.js';
 import {normalizeTokenImage} from './image-normalize.js';
 import {safeUrlText} from './url-display.js';
@@ -195,7 +195,15 @@ async function connectWallet(){
   elements.connectButton.disabled=true;setStatus(elements.walletState,'Connecting to X1 Wallet…');
   try{
     walletProvider=getX1WalletProvider(window);wallet=await connectX1Wallet(walletProvider);elements.connectButton.textContent='X1 Wallet connected';
-    if(walletProvider?.on){walletProvider.on('accountChanged',()=>clearWallet('Wallet account changed. Please reconnect.'));walletProvider.on('disconnect',()=>clearWallet('Wallet disconnected.'))}
+    if(walletProvider?.on){
+      walletProvider.on('accountChanged',value=>{
+        let change;
+        try{change=classifyAccountChange(value,wallet?.address)}catch{return clearWallet('Wallet account changed. Please reconnect.')}
+        if(change.kind==='unchanged')return;
+        clearWallet(change.kind==='disconnected'?'Wallet disconnected.':'Wallet account changed. Please reconnect.');
+      });
+      walletProvider.on('disconnect',()=>clearWallet('Wallet disconnected.'));
+    }
     updateWalletMessage();
   }catch(error){wallet=null;walletProvider=null;setStatus(elements.walletState,error?.message||'Wallet connection failed.','invalid');refreshReview()}
   finally{elements.connectButton.disabled=false}
