@@ -5,19 +5,34 @@ import {readFile} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
 const text=path=>readFile(new URL(path,root),'utf8');
 
+test('beginner UI presents a guided, accurate X1 metadata update workflow',async()=>{
+  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(html,/Update your X1 token image\./);
+  assert.match(html,/Upload a new image to IPFS and write its metadata URI to X1 Mainnet\./);
+  assert.match(html,/class="progress-rail"/);
+  for(const label of ['Find token','Verify authority','Choose image'])assert.match(html,new RegExp(label));
+  assert.match(html,/Review &amp; update/);
+  for(const label of ['Finalized authority check','Public IPFS storage','One metadata instruction','Finalized on-chain readback'])assert.match(html,new RegExp(label));
+  assert.match(html,/Upload authorization/);assert.match(html,/does not change the blockchain/);
+  assert.match(html,/Metadata transaction/);assert.match(html,/writes the new IPFS metadata URI to X1 Mainnet/);
+  assert.match(html,/Current token image/);assert.match(html,/Proposed token image/);
+  assert.match(html,/Network<\/dt><dd>X1 Mainnet/);assert.match(html,/Token transfer<\/dt><dd>None/);
+  assert.match(html,/Review update in X1 Wallet/);
+});
+
 test('beginner UI combines X1 Ninja discovery with direct on-chain metadata updates',async()=>{
   const [html,app,css,search]=await Promise.all([
     text('index.html'),text('src/app.js'),text('src/style.css'),text('src/token-search.js'),
   ]);
   assert.match(html,/X1 Meta Updater/);
   assert.match(html,/Workspace preview/);
-  assert.doesNotMatch(html,/Local candidate/i);assert.match(html,/src\/assets\/x1-logo-clean\.jpg/);
-  assert.match(html,/name="color-scheme" content="dark"/);assert.match(html,/Update your token image on chain/);
+  assert.doesNotMatch(html,/Local candidate/i);
+  assert.match(html,/name="color-scheme" content="dark"/);assert.match(html,/Update your X1 token image/);
   assert.match(html,/From the X1 Ninja index/);assert.match(html,/id="token-suggestions"/);
   assert.match(html,/id="primary-workflow" class="primary-workflow liquid-glass" hidden/);
   assert.match(html,/Connect the update wallet/);assert.match(html,/Choose the new image/);assert.match(html,/upload the fitted image and generated token JSON to public IPFS/);
-  assert.match(html,/Verify ownership & upload to IPFS/);assert.match(html,/verification message/);
-  assert.match(html,/Review & update on X1/);assert.match(html,/One metadata instruction/);assert.match(html,/View verified chain details/);
+  assert.match(html,/Verify ownership &amp; upload to IPFS/);assert.match(html,/verification message/);
+  assert.match(html,/Review update in X1 Wallet/);assert.match(html,/One metadata instruction/);assert.match(html,/View verified chain details/);
   assert.match(html,/X1 Ninja is used only to find indexed tokens/);
   for(const url of [
     'https://x1bench.vercel.app',
@@ -29,9 +44,9 @@ test('beginner UI combines X1 Ninja discovery with direct on-chain metadata upda
   assert.doesNotMatch(html,/Continue on X1 Ninja|href="https:\/\/x1\.ninja\/profile\/submit|Sign & submit image/);
   const htmlWithoutFooter=html.replace(/<footer[\s\S]*?<\/footer>/,'');
   assert.doesNotMatch(htmlWithoutFooter,/BEE|BEES|bee/i);assert.doesNotMatch(app,/BEE|BEES|bee/i);
-  assert.match(css,/\.image-preview\{[^}]*width:min\(160px,100%\)[^}]*height:160px[^}]*aspect-ratio:1/);
+  assert.match(css,/\.current-logo,\.image-preview\{[^}]*aspect-ratio:1/);
   assert.match(css,/\.image-preview img\{[^}]*object-fit:contain/);
-  assert.match(css,/backdrop-filter:blur/);assert.match(css,/-apple-system/);assert.match(css,/\.compact-art\{[^}]*max-height:none/);assert.match(css,/\.compact-art\{display:none\}/);
+  assert.match(css,/backdrop-filter:blur/);assert.match(css,/-apple-system/);assert.match(css,/\.hero-orbit/);
   for(const id of ['token-search','search-token','connect-wallet','token-select','catalog-status','wallet-state','logo-file','upload-ipfs','sign','profile-receipt'])assert.match(html,new RegExp(`id="${id}"`));
   assert.match(app,/fetchOnchainMetadataProfile/);assert.match(app,/buildMetadataUpdateTransaction/);assert.match(app,/connectX1Wallet/);assert.match(app,/queryTokenIndex/);
   assert.match(app,/simulateTransaction/);assert.match(app,/signAndSendX1Transaction/);assert.match(app,/getSignatureStatuses/);

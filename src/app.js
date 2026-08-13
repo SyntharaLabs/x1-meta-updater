@@ -24,6 +24,7 @@ const elements={
   logoFile:byId('logo-file'),uploadIpfs:byId('upload-ipfs'),uriStatus:byId('uri-status'),logoPreview:byId('logo-preview'),newImagePlaceholder:byId('new-image-placeholder'),
   sign:byId('sign'),reviewCopy:byId('review-copy'),uploadReview:byId('upload-review'),oldUri:byId('old-uri'),newUri:byId('new-uri'),
   receipt:byId('profile-receipt'),receiptLabel:byId('receipt-label'),receiptTitle:byId('receipt-title'),receiptMessage:byId('receipt-message'),receiptId:byId('receipt-id'),receiptLink:byId('receipt-link'),
+  progress:[...document.querySelectorAll('[data-progress]')],
 };
 
 function loadCatalog(){try{const value=JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]');return Array.isArray(value)?value:[]}catch{return []}}
@@ -45,8 +46,8 @@ function renderCatalog(preferredMint=selected?.mint||''){
     const mark=document.createElement('span');mark.className='option-mark';mark.textContent=String(entry.symbol||'X1').slice(0,4).toUpperCase();
     const copy=document.createElement('span');copy.className='option-copy';
     const name=document.createElement('strong');name.textContent=`${entry.symbol} — ${entry.name}`;
-    const code=document.createElement('code');code.textContent=short(entry.mint);copy.append(name,code);
-    const choose=document.createElement('span');choose.className='option-arrow';choose.textContent='Choose';button.append(mark,copy,choose);
+    const code=document.createElement('code');code.textContent=`Mint ${short(entry.mint)}`;copy.append(name,code);
+    const choose=document.createElement('span');choose.className='option-arrow';choose.textContent='Select';button.append(mark,copy,choose);
     button.addEventListener('click',async()=>{elements.select.value=entry.mint;await indexMint(entry.mint,{announce:true})});
     elements.suggestions.append(button);
   }
@@ -94,6 +95,19 @@ function resetProposal(){
 }
 
 function canUpdate(){return Boolean(selected&&wallet?.address===selected.updateAuthority&&proposedDocument&&proposedDocument.uri!==selected.uri)}
+function progressStep(){
+  if(!selected)return 1;
+  if(wallet?.address!==selected.updateAuthority)return 2;
+  if(!proposedDocument)return 3;
+  return 4;
+}
+function refreshProgress(){
+  const active=progressStep();
+  for(const item of elements.progress){
+    const step=Number(item.dataset.progress);item.classList.toggle('is-active',step===active);item.classList.toggle('is-complete',step<active);
+    if(step===active)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
+  }
+}
 function refreshReview(){
   if(!selected)return;
   elements.authority.textContent=selected.updateAuthority;
@@ -107,6 +121,7 @@ function refreshReview(){
   else if(!proposedDocument)elements.reviewCopy.textContent=selectedFile?'Sign the ownership message and upload this image to IPFS.':'Choose the new image to continue.';
   else if(proposedDocument.uri===selected.uri)elements.reviewCopy.textContent='The new metadata URL is the same as the current on-chain URL.';
   else elements.reviewCopy.textContent=`One ${selected.metadataKind==='metaplex-v1'?'Metaplex UpdateV1':'Token-2022 URI update'} instruction will replace only the metadata URI.`;
+  refreshProgress();
 }
 
 function updateWalletMessage(){

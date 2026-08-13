@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#07090d">
+  <meta name="theme-color" content="#08090d">
   <title>X1 Meta Updater</title>
   <script type="module" src="/src/app.js"></script>
   <link rel="stylesheet" href="/src/style.css">
@@ -16,7 +16,7 @@
     <header class="topbar glass-bar">
       <a class="brand" href="#top" aria-label="X1 Meta Updater home">
         <span class="x1-mark" aria-hidden="true">X1</span>
-        <span><strong>X1 Meta Updater</strong><small>On-chain token images</small></span>
+        <span><strong>X1 Meta Updater</strong><small>Token image updates on X1 Mainnet</small></span>
       </a>
       <span class="preview-chip"><i></i> Workspace preview</span>
     </header>
@@ -24,29 +24,36 @@
     <section id="top" class="token-hero" aria-labelledby="hero-title">
       <div class="hero-heading">
         <div class="hero-copy">
-          <p class="eyebrow">Indexed by X1 Ninja · Verified on X1</p>
-          <h1 id="hero-title">Update your token image on chain.</h1>
-          <p>Find the token you launched. We verify its live metadata authority before X1 Wallet can update anything.</p>
+          <p class="eyebrow">Indexed by X1 Ninja · Verified on X1 Mainnet</p>
+          <h1 id="hero-title">Update your X1 token image.</h1>
+          <p>Upload a new image to IPFS and write its metadata URI to X1 Mainnet.</p>
         </div>
-        <figure class="brand-art compact-art">
-          <img src="/src/assets/x1-logo-clean.jpg" alt="X1 Blockchain" width="1280" height="746">
-        </figure>
+        <div class="hero-orbit" aria-hidden="true"><span>X1</span><i></i><b></b></div>
+      </div>
+
+      <ol class="progress-rail" aria-label="Update progress">
+        <li class="is-active" data-progress="1"><span>1</span><div><strong>Find token</strong><small>Verify live metadata</small></div></li>
+        <li data-progress="2"><span>2</span><div><strong>Verify authority</strong><small>Connect X1 Wallet</small></div></li>
+        <li data-progress="3"><span>3</span><div><strong>Choose image</strong><small>Preview exact bytes</small></div></li>
+        <li data-progress="4"><span>4</span><div><strong>Review &amp; update</strong><small>Approve one transaction</small></div></li>
+      </ol>
+
+      <div class="trust-strip" aria-label="Safety checks">
+        <span>✓ Finalized authority check</span><span>✓ Public IPFS storage</span><span>✓ One metadata instruction</span><span>✓ Finalized on-chain readback</span>
       </div>
 
       <div class="hero-search liquid-glass">
+        <div class="section-intro"><div><span class="small-label">STEP 1</span><h2>Find the exact token</h2></div><p>Search by name, symbol, or mint address.</p></div>
         <div class="search-row">
-          <label class="search-field" for="token-search">
-            <span>Find your token</span>
-            <input id="token-search" type="search" inputmode="search" placeholder="Try X1X, AGI, XNT…" autocomplete="off" spellcheck="false">
-          </label>
-          <button id="search-token" class="primary-button" type="button">Search</button>
+          <label class="search-field" for="token-search"><span>Token name, symbol, or address</span><input id="token-search" type="search" inputmode="search" placeholder="Try X1X, AGI, XNT…" autocomplete="off" spellcheck="false"></label>
+          <button id="search-token" class="primary-button" type="button">Search tokens</button>
         </div>
         <div class="suggestion-heading"><strong>Suggestions</strong><span>From the X1 Ninja index</span></div>
         <div id="token-suggestions" class="token-suggestions" role="listbox" aria-label="Matching tokens"></div>
         <label class="visually-hidden" for="token-select">Matching tokens</label>
         <select id="token-select" class="visually-hidden" tabindex="-1" aria-hidden="true"><option value="">Start typing to find your token</option></select>
         <p id="catalog-status" class="plain-status">Loading X1 token suggestions…</p>
-        <p class="address-help"><strong>Same symbol?</strong> Match the short address with the token address in your wallet.</p>
+        <p class="address-help"><strong>Same symbol?</strong> Match the short mint address with the address shown in your wallet.</p>
       </div>
     </section>
 
@@ -54,98 +61,54 @@
       <div class="selection-stage">
         <div id="selected-token" class="selected-token" hidden>
           <div id="token-visual" class="token-visual" aria-hidden="true">X1</div>
-          <div class="selected-copy">
-            <span class="small-label">SELECTED TOKEN</span>
-            <h2 id="selected-title">No token selected</h2>
-            <code id="selected-address">Not selected</code>
-            <p id="selected-lead">Choose the correct token above.</p>
-          </div>
+          <div class="selected-copy"><span class="small-label">SELECTED TOKEN</span><h2 id="selected-title">No token selected</h2><code id="selected-address">Not selected</code><p id="selected-lead">Choose the correct token above.</p></div>
           <span id="update-method" class="method-badge">Checking chain</span>
         </div>
-
-        <section id="profile-reference" class="reference-strip">
-          <div class="current-logo"><span id="current-logo-placeholder">Current</span><img id="current-logo-image" alt="Current on-chain token image" hidden></div>
-          <div>
-            <span class="small-label">CURRENT ON-CHAIN METADATA</span>
-            <h3 id="current-metadata-title">Loading current image…</h3>
-            <p id="current-metadata-copy">The chain stores a metadata URI; its JSON document supplies the image.</p>
-          </div>
-        </section>
       </div>
 
       <section class="workflow-row" id="wallet-step">
         <span class="stage-number">2</span>
-        <div class="row-copy">
-          <h2>Connect the update wallet</h2>
-          <p id="wallet-help">The live metadata authority signs a readable ownership message before upload, then separately approves the final transaction. Your private keys never leave X1 Wallet.</p>
-          <p id="wallet-state" class="plain-status">Wallet not connected.</p>
-        </div>
+        <div class="row-copy"><span class="small-label">AUTHORITY</span><h2>Connect the update wallet</h2><p id="wallet-help">Connect the X1 Wallet that currently controls this token’s metadata. Connecting requests account access only—it does not approve an upload or transaction.</p><p id="wallet-state" class="plain-status">Wallet not connected.</p></div>
         <button id="connect-wallet" class="secondary-button" type="button">Connect X1 Wallet</button>
       </section>
 
       <section class="workflow-row image-row" id="image-step">
         <span class="stage-number">3</span>
-        <div class="row-copy">
-          <h2>Choose the new image</h2>
-          <p>Choose a PNG, JPEG, or WebP up to 1 MB. We automatically center it on a square token canvas with safe padding, preview those exact fitted bytes, then upload the fitted image and generated token JSON to public IPFS.</p>
-          <label class="file-drop" for="logo-file">
-            <strong>Choose image</strong><span>PNG, JPEG or WebP · max 1 MB</span>
-            <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp">
-          </label>
-          <button id="upload-ipfs" class="secondary-button inline-button" type="button" disabled>Verify ownership & upload to IPFS</button>
+        <div class="row-copy"><span class="small-label">NEW ARTWORK</span><h2>Choose the new image</h2><p>Choose a PNG, JPEG, or WebP up to 1 MB. We automatically center it on a square token canvas with safe padding, preview those exact fitted bytes, then upload the fitted image and generated token JSON to public IPFS.</p>
+          <label class="file-drop" for="logo-file"><strong>Choose image</strong><span>PNG, JPEG or WebP · max 1 MB</span><input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <button id="upload-ipfs" class="secondary-button inline-button" type="button" disabled>Verify ownership &amp; upload to IPFS</button>
           <p id="uri-status" class="plain-status">Choose an image. Nothing uploads until the authority signs the verification message.</p>
         </div>
-        <div class="image-actions">
-          <div class="image-preview" aria-label="New token image preview">
-            <span id="new-image-placeholder">New image</span>
-            <img id="logo-preview" alt="Proposed new token image" hidden>
-          </div>
+        <div class="comparison-surface" aria-label="Current and proposed token images">
+          <figure class="comparison-card"><figcaption>Current token image</figcaption><div class="current-logo"><span id="current-logo-placeholder">Current</span><img id="current-logo-image" alt="Current on-chain token image" hidden></div><small id="current-metadata-title">Loading current image…</small><p id="current-metadata-copy">The chain stores a metadata URI; its JSON document supplies the image.</p></figure>
+          <span class="comparison-arrow" aria-hidden="true">→</span>
+          <figure class="comparison-card is-proposed"><figcaption>Proposed token image</figcaption><div class="image-preview" aria-label="New token image preview"><span id="new-image-placeholder">New image</span><img id="logo-preview" alt="Proposed new token image" hidden></div><small>1024 × 1024 WebP</small><p>Centered, uncropped, and padded before signing.</p></figure>
         </div>
+      </section>
+
+      <section class="approval-explainer" aria-label="Two separate wallet approvals">
+        <div><span class="approval-icon">1</span><p><strong>Upload authorization</strong><small>A readable signature authorizes this exact image upload. It does not change the blockchain.</small></p></div>
+        <i aria-hidden="true"></i>
+        <div><span class="approval-icon">2</span><p><strong>Metadata transaction</strong><small>A separate X1 Wallet approval writes the new IPFS metadata URI to X1 Mainnet.</small></p></div>
       </section>
 
       <section class="review-row" id="review-step">
-        <div>
-          <span class="small-label">FINAL REVIEW</span>
-          <h2>Approve one metadata transaction.</h2>
-          <p id="review-copy">Choose a token, connect its update authority, and upload the new image to IPFS.</p>
-          <dl id="upload-review" hidden>
-            <div><dt>Current URI</dt><dd id="old-uri"></dd></div>
-            <div><dt>New URI</dt><dd id="new-uri"></dd></div>
+        <div class="review-copy-wrap"><span class="small-label">STEP 4 · FINAL REVIEW</span><h2>Review the exact metadata change.</h2><p id="review-copy">Connect the update authority and upload the proposed image to prepare the transaction.</p>
+          <dl class="transaction-summary">
+            <div><dt>Network</dt><dd>X1 Mainnet</dd></div><div><dt>Change</dt><dd>Metadata URI only</dd></div><div><dt>Instructions</dt><dd>1</dd></div><div><dt>Token transfer</dt><dd>None</dd></div>
           </dl>
+          <dl id="upload-review" hidden><div><dt>Current URI</dt><dd id="old-uri"></dd></div><div><dt>New URI</dt><dd id="new-uri"></dd></div></dl>
         </div>
-        <div class="review-actions">
-          <button id="sign" class="primary-button submit-button" type="button" disabled>Review & update on X1</button>
-          <span class="signature-note">One metadata instruction · X1 Wallet approval · No token transfer</span>
-        </div>
+        <div class="review-actions"><button id="sign" class="primary-button submit-button" type="button" disabled>Review update in X1 Wallet</button><span class="signature-note">Simulation must pass before X1 Wallet opens. Success requires finalized URI readback.</span></div>
       </section>
 
-      <section id="profile-receipt" class="receipt" hidden aria-live="polite">
-        <span class="receipt-check" aria-hidden="true">✓</span>
-        <div><span id="receipt-label" class="small-label">TRANSACTION STATUS</span><h3 id="receipt-title">Submitted</h3><p id="receipt-message"></p><a id="receipt-link" target="_blank" rel="noopener noreferrer"></a><code id="receipt-id"></code></div>
-      </section>
+      <section id="profile-receipt" class="receipt" hidden aria-live="polite"><span class="receipt-check" aria-hidden="true">✓</span><div><span id="receipt-label" class="small-label">TRANSACTION STATUS</span><h3 id="receipt-title">Submitted</h3><p id="receipt-message"></p><a id="receipt-link" target="_blank" rel="noopener noreferrer"></a><code id="receipt-id"></code></div></section>
 
-      <details class="technical-details">
-        <summary>View verified chain details</summary>
-        <div class="identity" aria-label="Verified token identity">
-          <div><span>Token address</span><code id="mint">Not selected</code></div>
-          <div><span>Metadata update authority</span><code id="authority">Not selected</code></div>
-          <div><span>Token program</span><code id="program">Not selected</code></div>
-          <div><span>Metadata account / mint</span><code id="metadata-account">Not selected</code></div>
-        </div>
-      </details>
+      <details class="technical-details"><summary>View verified chain details</summary><div class="identity" aria-label="Verified token identity"><div><span>Token address</span><code id="mint">Not selected</code></div><div><span>Metadata update authority</span><code id="authority">Not selected</code></div><div><span>Token program</span><code id="program">Not selected</code></div><div><span>Metadata account / mint</span><code id="metadata-account">Not selected</code></div></div></details>
     </section>
 
     <p class="safety">X1 Ninja is used only to find indexed tokens. Authority, instruction construction, simulation, broadcast, and final verification use X1 Mainnet.</p>
-    <footer class="site-footer">
-      <span>X1 Meta Updater</span>
-      <nav class="ecosystem-links" aria-label="X1 ecosystem websites">
-        <a href="https://x1bench.vercel.app" target="_blank" rel="noopener noreferrer">X1Bench</a>
-        <a href="https://moltlab.vercel.app" target="_blank" rel="noopener noreferrer">MoltLab</a>
-        <a href="https://synthara-ai.vercel.app" target="_blank" rel="noopener noreferrer">Synthara</a>
-        <a href="https://x1bees.vercel.app" target="_blank" rel="noopener noreferrer">X1Bees</a>
-      </nav>
-      <span>Token discovery powered by X1 Ninja</span>
-    </footer>
+    <footer class="site-footer"><span>X1 Meta Updater</span><nav class="ecosystem-links" aria-label="X1 ecosystem websites"><a href="https://x1bench.vercel.app" target="_blank" rel="noopener noreferrer">X1Bench</a><a href="https://moltlab.vercel.app" target="_blank" rel="noopener noreferrer">MoltLab</a><a href="https://synthara-ai.vercel.app" target="_blank" rel="noopener noreferrer">Synthara</a><a href="https://x1bees.vercel.app" target="_blank" rel="noopener noreferrer">X1Bees</a></nav><span>Token discovery powered by X1 Ninja</span></footer>
   </main>
 </body>
 </html>
