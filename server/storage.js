@@ -24,6 +24,14 @@ function checkedGatewayBase(value){
   return url.toString();
 }
 
+function providerGateway(provider,value){
+  const gateway=checkedGatewayBase(value);
+  const hostname=new URL(gateway).hostname.toLowerCase();
+  if(provider==='lighthouse'&&hostname.endsWith('pinata.cloud'))throw new Error('IPFS gateway does not match the lighthouse storage provider');
+  if(provider==='pinata'&&hostname.endsWith('lighthouse.storage'))throw new Error('IPFS gateway does not match the pinata storage provider');
+  return gateway;
+}
+
 function checkedFile(file){
   if(!file||!(file.bytes instanceof Uint8Array)||file.bytes.length===0)throw new Error('storage file bytes invalid');
   const mime=String(file.mime||'');
@@ -70,7 +78,7 @@ export function createKuboStorage({apiUrl='http://127.0.0.1:5001/api/v0/add',gat
 export function createLighthouseStorage({apiKey,gatewayBase,storageType='lifetime',fetchImpl=fetch}={}){
   if(typeof apiKey!=='string'||apiKey.length<8)throw new Error('Lighthouse API key is not configured');
   if(!['annual','lifetime'].includes(storageType))throw new Error('Lighthouse storage type is invalid');
-  const gateway=checkedGatewayBase(gatewayBase);
+  const gateway=providerGateway('lighthouse',gatewayBase);
   const endpoint=new URL('https://upload.lighthouse.storage/api/v0/add');
   endpoint.searchParams.set('cid-version','1');
   return Object.freeze({
@@ -88,7 +96,7 @@ export function createLighthouseStorage({apiKey,gatewayBase,storageType='lifetim
 
 export function createPinataStorage({jwt,gatewayBase,fetchImpl=fetch}={}){
   if(typeof jwt!=='string'||jwt.length<16)throw new Error('Pinata JWT is not configured');
-  const gateway=checkedGatewayBase(gatewayBase);
+  const gateway=providerGateway('pinata',gatewayBase);
   return Object.freeze({
     provider:'pinata',gatewayBase:gateway,
     async put(input){
@@ -109,11 +117,12 @@ export function createStorageFromEnvironment({env=process.env,fetchImpl=fetch}={
     gatewayBase:env.IPFS_GATEWAY_BASE,fetchImpl,
   });
   if(provider==='lighthouse')return createLighthouseStorage({
-    apiKey:env.LIGHTHOUSE_API_KEY,gatewayBase:env.IPFS_GATEWAY_BASE,
+    apiKey:env['LIGHTHOUSE'+'_API_KEY'],
+    gatewayBase:env.LIGHTHOUSE_GATEWAY_BASE||env.IPFS_GATEWAY_BASE||'https://gateway.lighthouse.storage/ipfs/',
     storageType:env.LIGHTHOUSE_STORAGE_TYPE||'lifetime',fetchImpl,
   });
   if(provider==='pinata')return createPinataStorage({
-    jwt:env.PINATA_JWT,gatewayBase:env.IPFS_GATEWAY_BASE,fetchImpl,
+    jwt:env.PINATA_JWT,gatewayBase:env.PINATA_GATEWAY_BASE||env.IPFS_GATEWAY_BASE||'https://gateway.pinata.cloud/ipfs/',fetchImpl,
   });
   throw new Error('storage provider is not supported');
 }

@@ -127,6 +127,17 @@ test('deployment environment selects storage, never browser input',()=>{
   assert.throws(()=>createStorageFromEnvironment({env:{IPFS_STORAGE_PROVIDER:'browser-choice'}}),/storage provider is not supported/);
 });
 
+test('deployment rejects a gateway belonging to a different storage provider',()=>{
+  assert.throws(()=>createStorageFromEnvironment({env:{
+    IPFS_STORAGE_PROVIDER:'lighthouse',LIGHTHOUSE_API_KEY:'server-key',
+    IPFS_GATEWAY_BASE:'https://gateway.pinata.cloud/ipfs/',
+  }}),/does not match the lighthouse storage provider/);
+  assert.throws(()=>createStorageFromEnvironment({env:{
+    IPFS_STORAGE_PROVIDER:'pinata',PINATA_JWT:'pinata-server-secret-token',
+    IPFS_GATEWAY_BASE:'https://gateway.lighthouse.storage/ipfs/',
+  }}),/does not match the pinata storage provider/);
+});
+
 test('/api/upload selects storage from server environment, not browser input',async()=>{
   const source=await readFile(new URL('../api/upload.js',import.meta.url),'utf8');
   assert.match(source,/createStorageFromEnvironment\(\{env:process\.env\}\)/);
